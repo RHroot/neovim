@@ -1,18 +1,24 @@
+-- Violet
+
 local M = {}
 
 local colors = {
 	none = "NONE",
 
-	bg = "#030208",
-	bg_alt = "#070510",
-	bg_float = "#070510",
-	bg_highlight = "#0A0812",
+	bg = "#05040A",
+	bg_alt = "#080612",
+	bg_float = "#0A0814",
+	bg_panel = "#0C0918",
 
 	border = "#231B38",
 	border_active = "#9D6BFF",
 
-	selection = "#2B1E52",
-	cursor = "#B26BFF",
+	cursorline = "#151226",
+	selection = "#262C4B",
+
+	cursor = "#F2EEFF",
+	cursor_text = "#05040A",
+
 	url = "#D7C1FF",
 
 	fg = "#F2EEFF",
@@ -20,15 +26,13 @@ local colors = {
 	fg_muted = "#B6B0CC",
 	fg_inactive = "#8A81A6",
 
-	comment = "#6E6688",
-	line_nr = "#4C4368",
-	whitespace = "#241B3A",
-	indent = "#170F2E",
+	comment = "#7C7398",
+	line_nr = "#5F5780",
+	whitespace = "#2E2748",
+	indent = "#1C1633",
 
 	red = "#FF6B8D",
 	lred = "#FF8FAE",
-
-	orange = "#B26BFF",
 
 	yellow = "#FFC966",
 	lyellow = "#FFDA8A",
@@ -45,101 +49,119 @@ local colors = {
 	purple = "#B26BFF",
 	lpurple = "#D0A4FF",
 
-	magenta = "#B26BFF",
-	lmagenta = "#D0A4FF",
-
 	accent = "#B26BFF",
 	accent_dark = "#7C3AED",
 
-	gray0 = "#070510",
-	gray1 = "#0A0812",
-	gray2 = "#120C20",
-	gray3 = "#1A1230",
+	search = "#FFC966",
+	incsearch = "#71D2E8",
+
+	gray0 = "#080612",
+	gray1 = "#0A0814",
+	gray2 = "#151226",
+	gray3 = "#1C1633",
 	gray4 = "#231B38",
-	gray5 = "#2B1E52",
+	gray5 = "#2E2748",
 	gray6 = "#372E4D",
 	gray7 = "#8A81A6",
 	gray8 = "#B6B0CC",
 	gray9 = "#E9E5F7",
 	gray10 = "#FFFFFF",
 
-	error_bg = "#170710",
+	error_bg = "#180710",
 	warn_bg = "#1A1206",
-	info_bg = "#04131A",
-	hint_bg = "#0B101F",
+	info_bg = "#051318",
+	hint_bg = "#0A101E",
 
-	diff_add = "#0A1A12",
-	diff_delete = "#190711",
-	diff_change = "#120C24",
-	diff_text = "#2B1E52",
+	diff_add = "#0D1A14",
+	diff_delete = "#1B0811",
+	diff_change = "#121427",
+	diff_text = "#262C4B",
 }
 
 function M.colorscheme()
 	vim.cmd("highlight clear")
-	vim.cmd("syntax reset")
+	vim.cmd("silent! syntax reset")
 
 	vim.o.background = "dark"
-	vim.g.colors_name = "Violet"
+	vim.g.colors_name = "violet"
+	vim.opt.termguicolors = true
 
 	local set = vim.api.nvim_set_hl
 
-	-- Base UI
+	-- Base
 	set(0, "Normal", { fg = colors.fg, bg = colors.bg })
+	set(0, "NormalNC", { fg = colors.fg_dark, bg = colors.bg_alt })
 	set(0, "NormalFloat", { fg = colors.fg_dark, bg = colors.bg_float })
 	set(0, "FloatBorder", { fg = colors.gray6, bg = colors.bg_float })
 	set(0, "FloatTitle", { fg = colors.fg_muted, bg = colors.bg_float, bold = true })
+	set(0, "FloatFooter", { fg = colors.fg_inactive, bg = colors.bg_float })
 
-	set(0, "Cursor", { fg = colors.bg, bg = colors.cursor })
+	-- Cursor
+	set(0, "Cursor", { fg = colors.cursor_text, bg = colors.cursor })
 	set(0, "lCursor", { link = "Cursor" })
+	set(0, "CursorIM", { link = "Cursor" })
 	set(0, "TermCursor", { link = "Cursor" })
+	set(0, "TermCursorNC", { link = "Cursor" })
 
-	set(0, "CursorLine", { bg = colors.gray1 })
-	set(0, "CursorColumn", { bg = colors.gray1 })
-	set(0, "CursorLineNr", { fg = colors.accent, bold = true })
+	-- Line / column
+	set(0, "CursorLine", { bg = colors.cursorline })
+	set(0, "cursorcolumn", { bg = colors.cursorline })
+	set(0, "colorcolumn", { bg = colors.cursorline })
+	set(0, "cursorlinesign", { bg = colors.cursorline })
+	set(0, "cursorlinefold", { bg = colors.cursorline })
+	set(0, "cursorlinenr", { fg = colors.lpurple, bold = true })
+	set(0, "linenr", { fg = colors.line_nr })
+	set(0, "signcolumn", { bg = colors.bg })
 
-	set(0, "LineNr", { fg = colors.line_nr })
-	set(0, "SignColumn", { bg = colors.bg })
-	set(0, "ColorColumn", { bg = colors.gray1 })
-
-	set(0, "Visual", { bg = colors.selection })
+	-- selection / search
+	set(0, "visual", { bg = colors.selection })
 	set(0, "VisualNOS", { link = "Visual" })
 
-	set(0, "Search", { fg = colors.bg, bg = colors.accent, bold = true })
-	set(0, "IncSearch", { link = "Search" })
-	set(0, "CurSearch", { link = "Search" })
-	set(0, "WildMenu", { fg = colors.bg, bg = colors.accent })
+	set(0, "Search", { fg = colors.cursor_text, bg = colors.search, bold = true })
+	set(0, "IncSearch", { fg = colors.cursor_text, bg = colors.incsearch, bold = true })
+	set(0, "CurSearch", { link = "IncSearch" })
+	set(0, "Substitute", { link = "IncSearch" })
+	set(0, "WildMenu", { link = "IncSearch" })
+	set(0, "QuickFixLine", { fg = colors.fg, bg = colors.selection })
 
-	set(0, "StatusLine", { fg = colors.fg_dark, bg = colors.gray1 })
-	set(0, "StatusLineNC", { fg = colors.fg_inactive, bg = colors.gray0 })
+	-- Statusline / splits
+	set(0, "StatusLine", { fg = colors.fg_dark, bg = colors.bg_panel })
+	set(0, "StatusLineNC", { fg = colors.fg_inactive, bg = colors.bg_alt })
+	set(0, "WinSeparator", { fg = colors.gray5 })
+	set(0, "VertSplit", { link = "WinSeparator" })
+	set(0, "WinBar", { fg = colors.fg_muted, bg = colors.bg })
+	set(0, "WinBarNC", { fg = colors.fg_inactive, bg = colors.bg_alt })
 
-	set(0, "VertSplit", { fg = colors.gray4 })
-	set(0, "WinSeparator", { fg = colors.gray4 })
-
-	set(0, "TabLine", { fg = colors.fg_inactive, bg = colors.gray0 })
-	set(0, "TabLineSel", { fg = colors.fg, bg = colors.gray2, bold = true })
+	-- Tabs
+	set(0, "TabLine", { fg = colors.fg_inactive, bg = colors.bg_alt })
+	set(0, "TabLineSel", { fg = colors.fg, bg = colors.bg, bold = true })
 	set(0, "TabLineFill", { bg = colors.bg })
 
+	-- Folds / whitespace / misc UI
 	set(0, "Folded", { fg = colors.fg_muted, bg = colors.gray1, italic = true })
 	set(0, "FoldColumn", { fg = colors.line_nr, bg = colors.bg })
-
 	set(0, "Whitespace", { fg = colors.whitespace })
-	set(0, "NonText", { fg = colors.gray6 })
+	set(0, "NonText", { fg = colors.gray5 })
 	set(0, "EndOfBuffer", { fg = colors.gray4 })
 	set(0, "Conceal", { fg = colors.gray6 })
+	set(0, "SpecialKey", { fg = colors.gray5 })
+	set(0, "MatchParen", { fg = colors.cyan, bold = true, underline = true })
 
-	set(0, "MatchParen", { fg = colors.accent, bold = true, underline = true })
-
-	set(0, "Title", { fg = colors.fg, bold = true })
-	set(0, "Bold", { bold = true })
-	set(0, "Italic", { italic = true })
-	set(0, "Underlined", { underline = true })
-
-	set(0, "Error", { fg = colors.red, bg = colors.error_bg })
+	-- Messages
 	set(0, "ErrorMsg", { fg = colors.red, bold = true })
 	set(0, "WarningMsg", { fg = colors.yellow, bold = true })
 	set(0, "ModeMsg", { fg = colors.fg_muted })
 	set(0, "MoreMsg", { fg = colors.green })
 	set(0, "Question", { fg = colors.cyan })
+	set(0, "Title", { fg = colors.fg, bold = true })
+	set(0, "MsgArea", { fg = colors.fg_dark })
+	set(0, "MsgSeparator", { fg = colors.gray4 })
+
+	-- Spelling
+	set(0, "SpellBad", { sp = colors.red, undercurl = true })
+	set(0, "SpellCap", { sp = colors.yellow, undercurl = true })
+	set(0, "SpellLocal", { sp = colors.cyan, undercurl = true })
+	set(0, "SpellRare", { sp = colors.purple, undercurl = true })
 
 	-- Syntax
 	set(0, "Comment", { fg = colors.comment, italic = true })
@@ -180,12 +202,15 @@ function M.colorscheme()
 	set(0, "PreCondit", { fg = colors.purple })
 
 	set(0, "Debug", { fg = colors.yellow })
-	set(0, "Ignore", { fg = colors.gray5 })
+	set(0, "Ignore", { fg = colors.gray6 })
 	set(0, "Todo", { fg = colors.yellow, bold = true, italic = true })
+	set(0, "Underlined", { underline = true })
+	set(0, "Error", { fg = colors.red, bg = colors.error_bg })
 
 	-- Treesitter
 	local ts = {
 		["@comment"] = { link = "Comment" },
+		["@comment.documentation"] = { fg = colors.comment, italic = true },
 		["@comment.note"] = { fg = colors.blue, italic = true },
 		["@comment.warning"] = { fg = colors.yellow, italic = true },
 		["@comment.error"] = { fg = colors.red, italic = true },
@@ -209,7 +234,7 @@ function M.colorscheme()
 
 		["@variable"] = { fg = colors.fg },
 		["@variable.builtin"] = { fg = colors.lblue, italic = true },
-		["@variable.parameter"] = { fg = colors.fg_dark },
+		["@variable.parameter"] = { fg = colors.url },
 		["@variable.parameter.builtin"] = { fg = colors.lblue, italic = true },
 		["@variable.member"] = { fg = colors.cyan },
 
@@ -228,6 +253,7 @@ function M.colorscheme()
 		["@string.special"] = { fg = colors.lcyan },
 		["@string.special.symbol"] = { fg = colors.lpurple },
 		["@string.special.url"] = { fg = colors.url, underline = true },
+		["@string.special.path"] = { fg = colors.url },
 
 		["@character"] = { fg = colors.lgreen },
 		["@character.special"] = { fg = colors.lcyan },
@@ -305,18 +331,49 @@ function M.colorscheme()
 		["@tag"] = { fg = colors.red },
 		["@tag.attribute"] = { fg = colors.purple },
 		["@tag.delimiter"] = { fg = colors.fg_muted },
+
+		-- LSP semantic tokens
+		["@lsp.type.comment"] = { link = "@comment" },
+		["@lsp.type.keyword"] = { link = "@keyword" },
+		["@lsp.type.namespace"] = { link = "@module" },
+		["@lsp.type.type"] = { link = "@type" },
+		["@lsp.type.class"] = { link = "@type" },
+		["@lsp.type.enum"] = { link = "@type" },
+		["@lsp.type.enumMember"] = { link = "@constant" },
+		["@lsp.type.interface"] = { link = "@type" },
+		["@lsp.type.struct"] = { link = "@type" },
+		["@lsp.type.parameter"] = { link = "@variable.parameter" },
+		["@lsp.type.variable"] = { link = "@variable" },
+		["@lsp.type.property"] = { link = "@property" },
+		["@lsp.type.function"] = { link = "@function" },
+		["@lsp.type.method"] = { link = "@function.method" },
+		["@lsp.type.decorator"] = { link = "@attribute" },
+		["@lsp.type.macro"] = { link = "@function.macro" },
+		["@lsp.type.modifier"] = { link = "@keyword.modifier" },
+		["@lsp.type.regexp"] = { link = "@string.regexp" },
+		["@lsp.type.string"] = { link = "@string" },
+		["@lsp.type.number"] = { link = "@number" },
+		["@lsp.type.boolean"] = { link = "@boolean" },
+		["@lsp.type.operator"] = { link = "@operator" },
+
+		["@lsp.typemod.function.readonly"] = { bold = true },
+		["@lsp.typemod.variable.readonly"] = { link = "@constant" },
+		["@lsp.typemod.variable.global"] = { link = "@constant" },
+		["@lsp.typemod.keyword.documentation"] = { link = "@comment.documentation" },
 	}
 
 	for group, opts in pairs(ts) do
 		set(0, group, opts)
 	end
 
-	-- LSP / Diagnostics
+	-- Diagnostics
 	set(0, "DiagnosticError", { fg = colors.red })
 	set(0, "DiagnosticWarn", { fg = colors.yellow })
 	set(0, "DiagnosticInfo", { fg = colors.cyan })
 	set(0, "DiagnosticHint", { fg = colors.blue })
 	set(0, "DiagnosticOk", { fg = colors.green })
+	set(0, "DiagnosticUnnecessary", { fg = colors.gray7, italic = true })
+	set(0, "DiagnosticDeprecated", { sp = colors.red, strikethrough = true })
 
 	set(0, "DiagnosticVirtualTextError", { fg = colors.red, bg = colors.error_bg })
 	set(0, "DiagnosticVirtualTextWarn", { fg = colors.yellow, bg = colors.warn_bg })
@@ -338,14 +395,14 @@ function M.colorscheme()
 	set(0, "DiagnosticSignInfo", { fg = colors.cyan, bg = colors.bg })
 	set(0, "DiagnosticSignHint", { fg = colors.blue, bg = colors.bg })
 
+	-- LSP misc
 	set(0, "LspReferenceText", { bg = colors.gray2 })
 	set(0, "LspReferenceRead", { bg = colors.gray2 })
 	set(0, "LspReferenceWrite", { bg = colors.gray2 })
-
 	set(0, "LspCodeLens", { fg = colors.comment })
-	set(0, "LspInlayHint", { fg = colors.comment, bg = colors.gray0 })
+	set(0, "LspInlayHint", { fg = colors.comment, bg = colors.bg_alt })
 	set(0, "LspInfoBorder", { fg = colors.gray6, bg = colors.bg_float })
-	set(0, "LspSignatureActiveParameter", { fg = colors.accent, bold = true })
+	set(0, "LspSignatureActiveParameter", { fg = colors.lpurple, bold = true })
 
 	-- Git
 	set(0, "GitSignsAdd", { fg = colors.green, bg = colors.bg })
@@ -366,24 +423,25 @@ function M.colorscheme()
 	set(0, "DiffText", { bg = colors.diff_text })
 
 	-- Popup menu
-	set(0, "Pmenu", { fg = colors.fg_dark, bg = colors.gray1 })
-	set(0, "PmenuSel", { fg = colors.bg, bg = colors.accent, bold = true })
-	set(0, "PmenuSbar", { bg = colors.gray1 })
-	set(0, "PmenuThumb", { bg = colors.gray5 })
+	set(0, "Pmenu", { fg = colors.fg_dark, bg = colors.bg_float })
+	set(0, "PmenuSel", { fg = colors.fg, bg = colors.selection, bold = true })
+	set(0, "PmenuSbar", { bg = colors.bg_float })
+	set(0, "PmenuThumb", { bg = colors.gray6 })
 
-	set(0, "PmenuKind", { fg = colors.cyan, bg = colors.gray1 })
-	set(0, "PmenuKindSel", { fg = colors.bg, bg = colors.accent })
+	set(0, "PmenuKind", { fg = colors.cyan, bg = colors.bg_float })
+	set(0, "PmenuKindSel", { fg = colors.cyan, bg = colors.selection, bold = true })
 
-	set(0, "PmenuExtra", { fg = colors.fg_muted, bg = colors.gray1 })
-	set(0, "PmenuExtraSel", { fg = colors.bg, bg = colors.accent })
+	set(0, "PmenuExtra", { fg = colors.fg_muted, bg = colors.bg_float })
+	set(0, "PmenuExtraSel", { fg = colors.fg_muted, bg = colors.selection })
 
-	set(0, "PmenuMatch", { fg = colors.accent, bg = colors.gray1, bold = true })
-	set(0, "PmenuMatchSel", { fg = colors.bg, bg = colors.accent, bold = true })
+	set(0, "PmenuMatch", { fg = colors.lpurple, bg = colors.bg_float, bold = true })
+	set(0, "PmenuMatchSel", { fg = colors.lpurple, bg = colors.selection, bold = true })
 
 	-- nvim-cmp
 	set(0, "CmpItemAbbr", { fg = colors.fg_dark })
 	set(0, "CmpItemAbbrMatch", { fg = colors.accent, bold = true })
 	set(0, "CmpItemAbbrMatchFuzzy", { fg = colors.lblue, bold = true })
+	set(0, "CmpItemMenu", { fg = colors.fg_muted })
 
 	set(0, "CmpItemKind", { fg = colors.cyan })
 	set(0, "CmpItemKindText", { fg = colors.fg_muted })
@@ -415,12 +473,12 @@ function M.colorscheme()
 	-- blink.cmp
 	set(0, "BlinkCmpMenu", { fg = colors.fg_dark, bg = colors.bg_float })
 	set(0, "BlinkCmpMenuBorder", { fg = colors.gray6, bg = colors.bg_float })
-	set(0, "BlinkCmpMenuSelection", { fg = colors.bg, bg = colors.accent, bold = true })
+	set(0, "BlinkCmpMenuSelection", { fg = colors.fg, bg = colors.selection, bold = true })
 
 	set(0, "BlinkCmpLabel", { fg = colors.fg_dark })
 	set(0, "BlinkCmpLabelDetail", { fg = colors.fg_inactive })
 	set(0, "BlinkCmpLabelDescription", { fg = colors.fg_muted })
-	set(0, "BlinkCmpLabelMatch", { fg = colors.accent, bold = true })
+	set(0, "BlinkCmpLabelMatch", { fg = colors.lpurple, bold = true })
 
 	set(0, "BlinkCmpKind", { fg = colors.cyan })
 
@@ -437,13 +495,16 @@ function M.colorscheme()
 	set(0, "TelescopePromptTitle", { fg = colors.fg, bold = true })
 
 	set(0, "TelescopeSelection", { fg = colors.fg, bg = colors.selection })
-	set(0, "TelescopeSelectionCaret", { fg = colors.accent })
+	set(0, "TelescopeSelectionCaret", { fg = colors.lpurple })
 	set(0, "TelescopeMatching", { fg = colors.yellow, bold = true })
 	set(0, "TelescopeMultiSelection", { fg = colors.lblue })
 
 	set(0, "TelescopeResultsDiffAdd", { fg = colors.green })
 	set(0, "TelescopeResultsDiffDelete", { fg = colors.red })
 	set(0, "TelescopeResultsDiffChange", { fg = colors.blue })
+
+	set(0, "TelescopePreviewLine", { bg = colors.cursorline })
+	set(0, "TelescopePreviewMatch", { fg = colors.incsearch, bold = true })
 
 	-- WhichKey
 	set(0, "WhichKey", { fg = colors.accent })
@@ -453,13 +514,21 @@ function M.colorscheme()
 	set(0, "WhichKeyFloat", { bg = colors.bg_float })
 	set(0, "WhichKeySeparator", { fg = colors.gray4 })
 
-	-- Indent lines
+	-- Indent lines / Treesitter context
 	set(0, "IndentBlanklineChar", { fg = colors.indent })
 	set(0, "IndentBlanklineContextChar", { fg = colors.gray6 })
 
 	set(0, "IblIndent", { fg = colors.indent })
 	set(0, "IblWhitespace", { fg = colors.whitespace })
 	set(0, "IblScope", { fg = colors.accent })
+
+	set(0, "TreesitterContext", { bg = colors.cursorline })
+	set(0, "TreesitterContextLineNumber", { fg = colors.lpurple, bg = colors.cursorline })
+
+	-- Illuminated words
+	set(0, "IlluminatedWordText", { bg = colors.gray2 })
+	set(0, "IlluminatedWordRead", { bg = colors.gray2 })
+	set(0, "IlluminatedWordWrite", { bg = colors.gray2 })
 
 	-- NvimTree
 	set(0, "NvimTreeNormal", { fg = colors.fg_dark, bg = colors.bg_alt })
@@ -494,29 +563,44 @@ function M.colorscheme()
 	set(0, "NeoTreeGitAdded", { fg = colors.green })
 	set(0, "NeoTreeGitDeleted", { fg = colors.red })
 
-	-- Visibility improvements
-	set(0, "CursorLine", { bg = "#1A1230" })
-	set(0, "CursorColumn", { bg = "#1A1230" })
-	set(0, "ColorColumn", { bg = "#1A1230" })
+	-- BufferLine
+	set(0, "BufferLineFill", { bg = colors.bg_alt })
+	set(0, "BufferLineBackground", { fg = colors.fg_inactive, bg = colors.bg_alt })
+	set(0, "BufferLineBufferVisible", { fg = colors.fg_muted, bg = colors.bg_alt })
+	set(0, "BufferLineBufferSelected", { fg = colors.fg, bg = colors.bg, bold = true })
 
-	set(0, "Visual", { bg = "#332263" })
+	set(0, "BufferLineTab", { fg = colors.fg_inactive, bg = colors.bg_alt })
+	set(0, "BufferLineTabSelected", { fg = colors.fg, bg = colors.bg, bold = true })
+	set(0, "BufferLineTabClose", { fg = colors.red, bg = colors.bg_alt })
 
-	set(0, "LineNr", { fg = "#5D5478" })
-	set(0, "CursorLineNr", { fg = "#D0A4FF", bold = true })
+	set(0, "BufferLineIndicator", { bg = colors.bg_alt })
+	set(0, "BufferLineIndicatorVisible", { bg = colors.bg_alt })
+	set(0, "BufferLineIndicatorSelected", { fg = colors.accent, bg = colors.bg })
 
-	set(0, "Comment", { fg = "#7A7194", italic = true })
-	set(0, "Whitespace", { fg = "#2E2448" })
-	set(0, "NonText", { fg = "#42385E" })
-	set(0, "EndOfBuffer", { fg = "#372E4D" })
+	set(0, "BufferLineSeparator", { fg = colors.bg_alt, bg = colors.bg_alt })
+	set(0, "BufferLineSeparatorVisible", { fg = colors.bg_alt, bg = colors.bg_alt })
+	set(0, "BufferLineSeparatorSelected", { fg = colors.bg_alt, bg = colors.bg })
 
-	set(0, "StatusLine", { fg = colors.fg_dark, bg = "#0F0A1C" })
-	set(0, "StatusLineNC", { fg = colors.fg_inactive, bg = "#0A0812" })
+	set(0, "BufferLineCloseButton", { fg = colors.fg_inactive, bg = colors.bg_alt })
+	set(0, "BufferLineCloseButtonVisible", { fg = colors.fg_muted, bg = colors.bg_alt })
+	set(0, "BufferLineCloseButtonSelected", { fg = colors.fg, bg = colors.bg })
 
-	set(0, "Pmenu", { fg = colors.fg_dark, bg = "#0D0A18" })
-	set(0, "PmenuSel", { fg = colors.bg, bg = colors.accent, bold = true })
+	-- Mason
+	set(0, "MasonNormal", { link = "NormalFloat" })
+	set(0, "MasonHighlight", { fg = colors.cyan })
+	set(0, "MasonHighlightSecondary", { fg = colors.purple })
+	set(0, "MasonHighlightBlock", { fg = colors.bg, bg = colors.cyan })
+	set(0, "MasonHighlightBlockSecondary", { fg = colors.bg, bg = colors.purple })
+	set(0, "MasonHeader", { fg = colors.fg, bold = true, bg = colors.bg_float })
+	set(0, "MasonHeaderSecondary", { fg = colors.bg, bg = colors.purple, bold = true })
+	set(0, "MasonMuted", { fg = colors.fg_muted })
+	set(0, "MasonMutedBlock", { bg = colors.gray2 })
 
 	-- Terminal colors
-	vim.g.terminal_color_0 = "#05040A"
+	vim.g.terminal_color_background = colors.bg
+	vim.g.terminal_color_foreground = colors.fg
+
+	vim.g.terminal_color_0 = colors.bg
 	vim.g.terminal_color_1 = colors.red
 	vim.g.terminal_color_2 = colors.green
 	vim.g.terminal_color_3 = colors.yellow
