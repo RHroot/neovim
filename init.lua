@@ -81,7 +81,11 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		end
 	end,
 })
-vim.cmd("set completeopt+=noselect")
+vim.opt.completeopt = {
+	"menuone",
+	"noselect",
+	"popup",
+}
 
 --- Diagnostics config
 vim.diagnostic.config({
@@ -150,6 +154,23 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		map("n", "<leader>for", function()
 			vim.lsp.buf.format({ async = true })
 		end, "Format buffer")
+		map("n", "<leader>oi", function()
+			vim.lsp.buf.code_action({
+				context = {
+					only = { "source.organizeImports" },
+					diagnostics = {},
+				},
+			})
+		end, "Organize imports")
+		map("n", "<leader>uh", function()
+			local enabled = vim.lsp.inlay_hint.is_enabled({
+				bufnr = buf,
+			})
+
+			vim.lsp.inlay_hint.enable(not enabled, {
+				bufnr = buf,
+			})
+		end, "Toggle inlay hints")
 	end,
 })
 
@@ -337,32 +358,32 @@ vim.cmd.colorscheme("Violet")
 --- LSP
 ----------------------------------------------------------
 local servers = {
+
 	sqls = {
 		cmd = { "sqls" },
 		filetypes = { "sql" },
 		root_markers = { ".git" },
 	},
+
 	bashls = {
 		cmd = { "bash-language-server", "start" },
 		filetypes = { "sh", "bash" },
 		root_markers = { ".git", ".shellcheckrc" },
 	},
+
 	rust_analyzer = {
 		cmd = { "rust-analyzer" },
 		filetypes = { "rust" },
 		root_markers = { "Cargo.toml", "rust-project.json", ".git" },
 	},
-	pylsp = {
-		cmd = { "pylsp" },
-		filetypes = { "python" },
-		root_markers = { "pyproject.toml", "setup.py", "setup.cfg", "requirements.txt", ".git" },
-	},
+
 	marksman = {
 		cmd = { "marksman", "server" },
 		filetypes = { "markdown", "markdown.mdx" },
 		root_markers = { ".marksman.toml", ".git" },
 		cmd_env = { DOTNET_SYSTEM_GLOBALIZATION_INVARIANT = "1" },
 	},
+
 	gopls = {
 		cmd = { "gopls" },
 		filetypes = { "go", "gomod", "gowork", "gotmpl" },
@@ -375,6 +396,54 @@ local servers = {
 			},
 		},
 	},
+
+	ruff = {
+		cmd = { "ruff", "server" },
+		filetypes = { "python" },
+		root_markers = {
+			"pyproject.toml",
+			"ruff.toml",
+			".ruff.toml",
+			".git",
+		},
+		init_options = {
+			settings = {
+				organizeImports = true,
+			},
+		},
+	},
+
+	basedpyright = {
+		cmd = { "basedpyright-langserver", "--stdio" },
+		filetypes = { "python" },
+		root_markers = {
+			"pyrightconfig.json",
+			"pyproject.toml",
+			"setup.py",
+			"setup.cfg",
+			"requirements.txt",
+			"Pipfile",
+			".git",
+		},
+		settings = {
+			basedpyright = {
+				disableOrganizeImports = true,
+				analysis = {
+					typeCheckingMode = "basic",
+					diagnosticMode = "workspace",
+					autoSearchPaths = true,
+					useLibraryCodeForTypes = true,
+					inlayHints = {
+						callArgumentNames = true,
+						variableTypes = true,
+						functionReturnTypes = true,
+						genericTypes = true,
+					},
+				},
+			},
+		},
+	},
+
 	lua_ls = {
 		cmd = { "lua-language-server" },
 		filetypes = { "lua" },
@@ -405,6 +474,7 @@ local servers = {
 			},
 		},
 	},
+
 	clangd = {
 		cmd = {
 			"clangd",
@@ -574,7 +644,6 @@ local fmts = {
 	rustfmt = { "rustfmt", "--emit", "stdout" },
 	shfmt = { "shfmt", "-i", "2", "-bn", "-ci", "-ln", "bash" },
 	ruff = { "ruff", "format", "--stdin-filename", "%", "-" },
-	ruff_isort = { "ruff", "check", "--select", "I", "--fix", "--silent", "--exit-zero", "--stdin-filename", "%", "-" },
 }
 
 local ft_map = {
@@ -583,6 +652,7 @@ local ft_map = {
 	lua = { "stylua" },
 	bash = { "shfmt" },
 	go = { "gofmt" },
+	python = { "ruff" },
 	gomod = { "gofmt" },
 	gowork = { "gofmt" },
 	rust = { "rustfmt" },
@@ -604,13 +674,14 @@ local ft_map = {
 	dockerfile = { "prettierd" },
 	javascriptreact = { "prettierd" },
 	typescriptreact = { "prettierd" },
-	python = { "ruff_isort", "ruff" },
 }
 
-local function strip_trailing_ws(buf)
-	local cursor = vim.api.nvim_win_get_cursor(0)
+local function strip_trailing_ws(buf, win)
+	local cursor = vim.api.nvim_win_is_valid(win) and vim.api.nvim_win_get_cursor(win) or nil
+
 	local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
 	local changed = false
+
 	for i, line in ipairs(lines) do
 		local stripped = line:gsub("%s+$", "")
 		if stripped ~= line then
@@ -618,76 +689,101 @@ local function strip_trailing_ws(buf)
 			changed = true
 		end
 	end
+
 	if changed then
 		vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
-		local safe_row = math.min(cursor[1], #lines)
-		local safe_col = math.min(cursor[2], #lines[safe_row] or 0)
-		vim.api.nvim_win_set_cursor(0, { safe_row, safe_col })
+
+		if cursor and vim.api.nvim_win_is_valid(win) and vim.api.nvim_win_get_buf(win) == buf then
+			local row = math.min(cursor[1], #lines)
+			local col = math.min(cursor[2], #lines[row])
+			vim.api.nvim_win_set_cursor(win, { row, col })
+		end
 	end
 end
 
 local function format_buffer()
 	local buf = vim.api.nvim_get_current_buf()
+	local win = vim.api.nvim_get_current_win()
 	local ft = vim.bo[buf].filetype
 	local fname = vim.api.nvim_buf_get_name(buf)
+	local tick = vim.api.nvim_buf_get_changedtick(buf)
+	local cursor = vim.api.nvim_win_get_cursor(win)
+
 	local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
 	local input = table.concat(lines, "\n") .. "\n"
-	local applied = false
 
-	-- 1. Try custom formatters (Async)
-	if ft_map[ft] then
-		for _, name in ipairs(ft_map[ft]) do
-			local def = fmts[name]
-			if def and vim.fn.executable(def[1]) == 1 then
-				local cmd = vim.deepcopy(def)
-				for i, v in ipairs(cmd) do
-					cmd[i] = v:gsub("%%filepath%%", fname):gsub("%%", fname)
-				end
+	-- 1. Try external formatter
+	for _, name in ipairs(ft_map[ft] or {}) do
+		local def = fmts[name]
 
-				vim.notify("Formatting with " .. name .. "...", vim.log.levels.INFO)
-				vim.system(cmd, { stdin = input, text = true }, function(result)
-					vim.schedule(function()
-						if result.code == 0 then
-							local out = vim.split(result.stdout, "\n")
-							if #out > 0 and out[#out] == "" then
-								table.remove(out)
-							end
+		if def and vim.fn.executable(def[1]) == 1 then
+			local cmd = vim.deepcopy(def)
 
-							local cursor = vim.api.nvim_win_get_cursor(0)
-							vim.api.nvim_buf_set_lines(buf, 0, -1, false, out)
-
-							local safe_row = math.min(cursor[1], #out)
-							local safe_col = math.min(cursor[2], #out[safe_row] or 0)
-							vim.api.nvim_win_set_cursor(0, { safe_row, safe_col })
-							vim.notify("Formatted with " .. name, vim.log.levels.INFO)
-						else
-							vim.notify("Formatter " .. name .. " failed", vim.log.levels.WARN)
-						end
-					end)
-				end)
-				applied = true
-				break
+			for i, v in ipairs(cmd) do
+				cmd[i] = v:gsub("%%filepath%%", fname):gsub("%%", fname)
 			end
+
+			vim.notify("Formatting with " .. name .. "...", vim.log.levels.INFO)
+
+			vim.system(cmd, { stdin = input, text = true }, function(result)
+				vim.schedule(function()
+					if not vim.api.nvim_buf_is_valid(buf) then
+						return
+					end
+
+					if result.code ~= 0 then
+						vim.notify("Formatter " .. name .. " failed: " .. (result.stderr or ""), vim.log.levels.WARN)
+						return
+					end
+
+					-- Never overwrite edits made while formatting.
+					if vim.api.nvim_buf_get_changedtick(buf) ~= tick then
+						vim.notify("Formatting cancelled: buffer changed", vim.log.levels.WARN)
+						return
+					end
+
+					local out = vim.split(result.stdout or "", "\n")
+					if out[#out] == "" then
+						table.remove(out)
+					end
+
+					vim.api.nvim_buf_set_lines(buf, 0, -1, false, out)
+
+					if vim.api.nvim_win_is_valid(win) and vim.api.nvim_win_get_buf(win) == buf then
+						local row = math.min(cursor[1], #out)
+						local col = math.min(cursor[2], #(out[row] or ""))
+						vim.api.nvim_win_set_cursor(win, { row, col })
+					end
+
+					vim.notify("Formatted with " .. name, vim.log.levels.INFO)
+				end)
+			end)
+
+			return
 		end
 	end
 
-	if applied then
-		return
-	end
+	-- 2. LSP fallback
+	local clients = vim.lsp.get_clients({ bufnr = buf })
 
-	-- 2. Fallback to LSP (Async)
-	for _, c in ipairs(vim.lsp.get_clients({ bufnr = buf })) do
-		if c:supports_method("textDocument/formatting") then
-			vim.notify("Formatting with LSP...", vim.log.levels.INFO)
-			vim.lsp.buf.format({ bufnr = buf, async = true })
+	for _, client in ipairs(clients) do
+		if client:supports_method("textDocument/formatting") then
+			vim.lsp.buf.format({
+				bufnr = buf,
+				async = true,
+				filter = function(c)
+					return c.id == client.id
+				end,
+			})
 			return
 		end
 	end
 
 	-- 3. No formatter found
-	strip_trailing_ws(buf)
+	strip_trailing_ws(buf, win)
 	vim.notify("No formatter found, stripped trailing whitespace", vim.log.levels.INFO)
 end
+
 map("n", "<leader>fm", format_buffer, { desc = "Format buffer" })
 
 ----------------------------------------------------------
@@ -969,7 +1065,7 @@ local function paint(buf, row, col_s, col_e, color)
 	end
 end
 
-vim.api.nvim_create_autocmd({ "BufEnter", "TextChanged", "TextChangedI", "ColorScheme" }, {
+vim.api.nvim_create_autocmd({ "BufEnter", "TextChanged", "ColorScheme" }, {
 	callback = function()
 		local buf = vim.api.nvim_get_current_buf()
 
@@ -1039,7 +1135,7 @@ local indent_ns = vim.api.nvim_create_namespace("native_indentscope")
 
 -- [Keep your existing setup_indentscope_hl function exactly as it was]
 
-vim.api.nvim_create_autocmd({ "CursorMoved", "CursorMovedI", "BufEnter", "WinEnter", "TextChanged", "TextChangedI" }, {
+vim.api.nvim_create_autocmd({ "CursorMoved", "BufEnter", "WinEnter", "TextChanged" }, {
 	callback = function()
 		local buf = vim.api.nvim_get_current_buf()
 
@@ -1190,7 +1286,7 @@ local function show_history()
 	vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
 	vim.bo[buf].bufhidden = "wipe"
 
-	local width = math.min(80, vim.o.columns - 4)
+	local width = math.max(1, math.min(80, vim.o.columns - 4))
 	local height = math.max(1, math.min(#lines, vim.o.lines - 6))
 
 	vim.api.nvim_open_win(buf, true, {
@@ -1229,7 +1325,7 @@ vim.notify = function(msg, level, opts)
 		for _, l in ipairs(lines) do
 			width = math.max(width, vim.fn.strdisplaywidth(l))
 		end
-		width = math.min(width + 2, vim.o.columns - 4)
+		width = math.max(1, math.min(width + 2, vim.o.columns - 4))
 
 		local height = 0
 		for _, l in ipairs(lines) do
@@ -1361,7 +1457,7 @@ local function is_word_boundary(line, s, e)
 	return not before:match("[%w_]") and not after:match("[%w_]")
 end
 
-vim.api.nvim_create_autocmd({ "BufEnter", "TextChanged", "TextChangedI", "ColorScheme" }, {
+vim.api.nvim_create_autocmd({ "BufEnter", "TextChanged", "ColorScheme" }, {
 	callback = function()
 		local buf = vim.api.nvim_get_current_buf()
 
@@ -1425,8 +1521,8 @@ vim.keymap.set("n", "<leader>rn", function()
 		return
 	end
 
-	local file = vim.fn.expand("%")
-	local file_no_ext = vim.fn.expand("%<")
+	local file = vim.fn.shellescape(vim.fn.expand("%"))
+	local file_no_ext = vim.fn.shellescape(vim.fn.expand("%<"))
 
 	local cmd = cmd_template:gsub("%%<", file_no_ext):gsub("%%", file)
 
@@ -1570,8 +1666,8 @@ function grapple.menu()
 	for _, l in ipairs(lines) do
 		width = math.max(width, vim.fn.strdisplaywidth(l))
 	end
-	width = math.min(width + 4, vim.o.columns - 4)
-	local height = #lines
+	width = math.max(1, math.min(width + 4, vim.o.columns - 4))
+	local height = math.max(1, math.min(#lines, vim.o.lines - 6))
 
 	local win = vim.api.nvim_open_win(buf, true, {
 		relative = "editor",
