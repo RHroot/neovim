@@ -1444,12 +1444,12 @@ vim.keymap.set("n", "<leader>gb", blame_current_line, { silent = true, desc = "B
 local kw_ns = vim.api.nvim_create_namespace("native_keywords")
 
 local kw_groups = {
-	TODO = { hl = "KwTodo", theme = "Directory", fb = "#89b4fa" },
-	NOTE = { hl = "KwNote", theme = "Operator", fb = "#89dceb" },
-	WARN = { hl = "KwWarn", theme = "Constant", fb = "#fab387" },
-	HACK = { hl = "KwHack", theme = "Type", fb = "#f9e2af" },
-	FIXME = { hl = "KwFixme", theme = "Error", fb = "#f38ba8" },
-	HINT = { hl = "KwHint", theme = "String", fb = "#a6e3a1" },
+	TODO = { hl = "KwTodo", fb = "#89b4fa" }, -- Blue
+	NOTE = { hl = "KwNote", fb = "#74c7ec" }, -- Sapphire
+	WARN = { hl = "KwWarn", fb = "#fab387" }, -- Peach
+	HACK = { hl = "KwHack", fb = "#f9e2af" }, -- Yellow
+	HINT = { hl = "KwHint", fb = "#a6e3a1" }, -- Green
+	FIXME = { hl = "KwFixme", fb = "#f38ba8" }, -- Red
 }
 
 local function setup_kw_hl()
