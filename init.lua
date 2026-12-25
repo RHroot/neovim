@@ -315,7 +315,7 @@ map("n", "<leader>ch", function()
 	vim.cmd("cd " .. vim.fn.fnameescape(vim.fn.expand("~")))
 	vim.notify("Changed cwd to home", vim.log.levels.INFO)
 end, { desc = "Change cwd to home" })
-map("n", "<leader>cp", function()
+map("n", "<leader>cd", function()
 	local dir = vim.fn.input("Change cwd to: ", vim.fn.getcwd(), "dir")
 	if dir ~= "" and vim.fn.isdirectory(dir) == 1 then
 		vim.cmd("cd " .. vim.fn.fnameescape(dir))
